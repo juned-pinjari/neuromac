@@ -26,7 +26,7 @@ module nm_core #(
     // Reset: async assert, sync release
     reg [1:0] rst_sync;
     always @(posedge clk or negedge rst_n_pad)
-        if (!rst_n_pad) rst_sync <= 2'b00; else rst_sync <= {rst_sync[0], 1'b1};
+        if (!rst_n_pad) rst_sync <= 2'b00; else rst_sync <= {rst_sync[0], rst_n_pad};
     wire rst_n = rst_sync[1];
 
     wire       wr_en, rd_en;
