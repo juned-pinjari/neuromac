@@ -1,0 +1,9 @@
+pdk/
+build/
+tb/sim_build/
+tb/results.xml
+__pycache__/
+*.vcd
+*.fst
+gds/*.gds
+gds/*_drc.txt
