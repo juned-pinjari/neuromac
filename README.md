@@ -27,7 +27,7 @@ Register map: [docs/regmap.md](docs/regmap.md) · Pin map: [docs/pinmap.md](docs
 | Block DRC, SCL deck | clean, apart from the advisory GUIDELINE-6 (via on a diffusion edge, inside library cells) |
 | Full-chip DRC (frame + core + silicon-number block) | clean, same advisory guideline only |
 | Full-chip LVS, SCL KLayout deck | netlists match |
-| STA (REF_CLK 4 MHz, typical) | setup slack 202.2 ns (critical path ≈ 48 ns), hold slack 2.01 ns |
+| STA (REF_CLK 4 MHz, typical) | setup slack 202.2 ns (critical path ≈ 48 ns), hold slack 2.04 ns |
 | Grid / origin / die | 5 nm grid, origin (0,0), 4000 × 4000 µm |
 
 ## Layout
@@ -62,7 +62,7 @@ The full 4 × 4 mm chip, rendered from the final GDS:
 |---|---|
 | Process | SCL 1.2 µm C1D, 2 metal layers, 5 V |
 | Die | 4 × 4 mm, SCL standard 40-pad frame (CoB / 40-pin DIP) |
-| Core block | 3.3 × 3.3 mm, 1478 cells (138 flip-flops), 2.02 mm² of cell area |
+| Core block | 3.3 × 3.3 mm, 1482 cells (138 flip-flops), 2.03 mm² of cell area |
 | Arithmetic | int8 × int8 → 24-bit signed accumulate, 16-bit signed bias |
 | Output stage | arithmetic right shift 0–31, optional ReLU, saturate to int8 |
 | Flags | ready, busy, saturated, fired (y > 0), overflow (sticky), lost write (sticky) |
@@ -87,6 +87,11 @@ The full 4 × 4 mm chip, rendered from the final GDS:
     first signed overflow.
   - STATUS.lost latches if a pair arrives while the MAC is busy.
   - The host can therefore always tell whether a result is valid.
+- **Output pad drivers.** OPAD02 inverts, and the kit requires each one to be
+  driven by an INVR01 instantiated in the RTL and placed next to the pad. Each
+  driver is fixed in the cell row right under its pad, about 220 µm from it.
+- **Only unmodified library cells.** Fillers whose rails would touch a route
+  are left out instead of being modified; the gaps are DRC clean.
 - **Reset** asserts asynchronously and releases synchronously. The
   synchroniser samples the reset pad and not a constant. This keeps a tie-high
   net out of the design: the kit has no tie cells, and a constant would become
