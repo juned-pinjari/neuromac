@@ -26,7 +26,7 @@ def main():
         sources = [Path(args.gls).resolve(), Path(os.environ["C1D_VLOG"])]
         build = ROOT / "tb/sim_build/gls"
     else:
-        sources = sorted((ROOT / "rtl").glob("*.v"))
+        sources = sorted((ROOT / "rtl").glob("*.v")) + [ROOT / "tb/models/cells.v"]
         build = ROOT / "tb/sim_build/rtl"
 
     runner = get_runner("icarus")
