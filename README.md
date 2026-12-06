@@ -38,7 +38,10 @@ The full 4 × 4 mm chip, rendered from the final GDS:
 
 - SCL's standard 40-pad frame around the edge;
 - the routed core in the middle;
-- the silicon-number block at the top.
+- the silicon-number block (yellow) at the top.
+
+Metal1 is blue and metal2 red; SCL's pad and standard cells are drawn as
+outlines only.
 
 | | |
 |---|---|
