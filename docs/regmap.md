@@ -1,8 +1,9 @@
 # NeuroMAC register map (v1)
 
-SPI mode 0, MSB first, CS_N active low. Frame: `{RW, ADDR[6:0]}` then data
-bytes (RW = 1 write). The address auto-increments after every data byte.
-SPI is oversampled by REF_CLK: **f_SCLK ≤ f_REF / 8**.
+SPI runs in mode 0, MSB first, with CS_N active low. Each frame is
+`{RW, ADDR[6:0]}` followed by data bytes, where RW = 1 is a write. The address
+increments after every data byte. REF_CLK oversamples SPI, so f_SCLK must stay
+at or below f_REF / 8.
 
 | Addr | Name | R/W | Reset | Bits |
 |---|---|---|---|---|
@@ -14,13 +15,13 @@ SPI is oversampled by REF_CLK: **f_SCLK ≤ f_REF / 8**.
 | 0x05 | BIAS_L | R/W | 0 | signed 16-bit bias, loaded into ACC by CLEAR |
 | 0x06 | BIAS_H | R/W | 0 | |
 | 0x07 | W | R/W | 0 | signed weight for the next pair |
-| 0x08 | X | W | – | signed input; writing it starts ACC += W · X (8 REF_CLK cycles) |
+| 0x08 | X | W | | signed input; writing it starts ACC += W · X (8 REF_CLK cycles) |
 | 0x09 | Y | R | 0 | signed int8 output: ReLU / saturate(ACC >>> SHIFT) |
-| 0x0A–0x0C | ACC | R | 0 | 24-bit signed accumulator, little-endian |
-| 0x0D–0x0E | COUNT | R | 0 | pairs accumulated since CLEAR (saturates at 65535) |
+| 0x0A to 0x0C | ACC | R | 0 | 24-bit signed accumulator, little-endian |
+| 0x0D to 0x0E | COUNT | R | 0 | pairs accumulated since CLEAR (saturates at 65535) |
 | 0x0F | SCRATCH | R/W | 0 | interface self-test |
 
-One neuron, any number of inputs:
+One neuron with any number of inputs:
 
 ```
 write SHIFT, BIAS_L, BIAS_H          (one burst from 0x04)
@@ -30,8 +31,9 @@ read Y (or ACC for the raw sum)
 ```
 
 A pair takes 24 SCLK bits on the bus and 8 REF_CLK cycles to compute, so the
-multiplier is always done before the next pair arrives. STATUS.lost flags a
-pair written while the MAC was busy.
+multiplier finishes before the next pair arrives. STATUS.lost flags a pair
+written while the MAC was busy.
 
-Pins: DONE = READY (≥ 1 pair accumulated and the MAC idle), OBS_OUT = BUSY,
-AUX_OUT = FIRED (Y > 0). Same pads and pin numbers as RingTruth.
+On the pins, DONE is READY (at least 1 pair accumulated and the MAC idle),
+OBS_OUT is BUSY and AUX_OUT is FIRED (Y > 0). The pads and pin numbers are the
+same as on RingTruth.
