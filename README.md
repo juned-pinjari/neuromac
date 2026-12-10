@@ -2,8 +2,9 @@
 
 NeuroMAC computes one neuron of a neural network in silicon. It's a small int8
 inference chip with an SPI interface, built in the SCL 1.2 µm (C1D) process
-and sent out on the eChipHub / NIELIT (MeitY) MPW shuttle as silicon number
-OS0373. I designed it from RTL to GDS with open-source tools: Yosys, OpenROAD
+and submitted to the eChipHub / NIELIT (MeitY) MPW shuttle as silicon number
+OS0373. The shuttle is shortlisting designs now, so fabrication isn't
+confirmed yet. I designed it from RTL to GDS with open-source tools: Yosys, OpenROAD
 and KLayout.
 
 A host streams `(weight, input)` byte pairs over SPI. The chip computes
@@ -147,7 +148,7 @@ flowchart TD
 ```
 
 NeuroMAC shares its pad frame, pin placement and sign-off flow with my other
-C1D tape-out on the same shuttle, [RingTruth](https://github.com/juned-pinjari/ringtruth) (OS0347).
+C1D submission to the same shuttle, [RingTruth](https://github.com/juned-pinjari/ringtruth) (OS0347).
 
 ### A short the router didn't report
 
@@ -188,7 +189,7 @@ gds/        final GDS md5 (the GDS has SCL library cells, so it isn't committed)
 
 ## What's next
 
-Once the parts come back, an FPGA host will stream a small quantised MLP
+If the chip is fabricated, an FPGA host will stream a small quantised MLP
 through the chip layer by layer and compare every output bit-for-bit with the
 Python model. I'll also measure the highest REF_CLK the chip runs at and
 compare it with the 48 ns critical path from STA.
